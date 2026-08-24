@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>İlaçlarım</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background-color: #f1f5f9; padding: 16px; padding-bottom: 90px; }
+    
+    .header {
+      background-color: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 18px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      border: 4px solid #2563eb;
+      transition: all 0.2s ease;
+    }
+
+    .card.completed {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .vakit {
+      font-size: 24px;
+      font-weight: 900;
+      color: #2563eb;
+    }
+    .completed .vakit { color: #16a34a !important; }
+
+    .btn-edit-group {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-small {
+      background: #e2e8f0;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .ilac-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      border: 2px solid #e2e8f0;
+      display: block;
+    }
+
+    .ilac-adi {
+      font-size: 28px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .completed .ilac-adi {
+      text-decoration: line-through;
+      color: #475569;
+    }
+
+    .kutu-bilgi {
+      font-size: 20px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+
+    .btn-ictim {
+      width: 100%;
+      height: 75px;
+      font-size: 24px;
+      font-weight: 900;
+      color: white;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1d4ed8;
+    }
+    .btn-ictim:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .completed .btn-ictim {
+      background-color: #16a34a;
+      box-shadow: 0 4px 0 #15803d;
+    }
+
+    /* Yönetim Alanı */
+    .admin-toggle {
+      width: 100%;
+      height: 52px;
+      background: #cbd5e1;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #1e293b;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .admin-form {
+      display: none;
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 15px;
+      border: 2px dashed #94a3b8;
+    }
+    .admin-form.active { display: block; }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .form-control {
+      width: 100%;
+      height: 48px;
+      padding: 0 12px;
+      font-size: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+    }
+
+    .btn-kaydet {
+      width: 100%;
+      height: 54px;
+      background: #0f172a;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">BUGÜNKÜ İLAÇLAR</div>
+
+  <div id="ilac-listesi"></div>
+
+  <!-- YÖNETİCİ MODU -->
+  <button class="admin-toggle" onclick="toggleAdmin()">⚙️ Yeni İlaç Ekle / Düzenle</button>
+
+  <div class="admin-form" id="admin-panel">
+    <h3 style="margin-bottom: 15px; color: #0f172a;">Yeni İlaç Kaydet</h3>
+    
+    <div class="form-group">
+      <label>İlaç Adı:</label>
+      <input type="text" id="inp-ad" class="form-control" placeholder="Örn: Kalp İlacı">
+    </div>
+
+    <div class="form-group">
+      <label>Saat:</label>
+      <input type="time" id="inp-saat" class="form-control" value="09:00">
+    </div>
+
+    <div class="form-group">
+      <label>Açıklama (Adet / Aç-Tok):</label>
+      <input type="text" id="inp-kutu" class="form-control" placeholder="Örn: 1 Adet - Tok Karnına">
+    </div>
+
+    <div class="form-group">
+      <label>İlaç / Kutu Fotoğrafı:</label>
+      <input type="file" id="inp-foto" accept="image/*" class="form-control" style="padding-top: 10px;">
+    </div>
+
+    <button class="btn-kaydet" onclick="yeniIlacEkle()">+ İlacı Listeye Kaydet</button>
+  </div>
+
+  <script>
+    // Gece 00:00 kontrolü
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem('last_active_date') !== todayStr) {
+      localStorage.setItem('last_active_date', todayStr);
+      localStorage.removeItem('completed_meds');
+    }
+
+    function getMeds() {
+      const saved = localStorage.getItem('user_meds');
+      return saved ? JSON.parse(saved) : [];
+    }
+
+    function saveMeds(meds) {
+      localStorage.setItem('user_meds', JSON.stringify(meds));
+      renderMeds();
+    }
+
+    function getCompleted() {
+      const saved = localStorage.getItem('completed_meds');
+      return saved ? JSON.parse(saved) : [];
+    }
+
+    function toggleAdmin() {
+      const p = document.getElementById('admin-panel');
+      p.classList.toggle('active');
+    }
+
+    function renderMeds() {
+      const meds = getMeds();
+      const completed = getCompleted();
+      const container = document.getElementById('ilac-listesi');
+      container.innerHTML = "";
+
+      if (meds.length === 0) {
+        container.innerHTML = "<p style='text-align:center; color:#64748b; font-size:18px; padding:30px;'>Henüz kayıtlı ilaç yok.<br>Aşağıdaki butondan ekleyebilirsiniz.</p>";
+        return;
+      }
+
+      meds.sort((a, b) => a.saat.localeCompare(b.saat));
+
+      meds.forEach(med => {
+        const isDone = completed.includes(med.id);
+        const card = document.createElement('div');
+        card.className = `card ${isDone ? 'completed' : ''}`;
+        card.id = `card-${med.id}`;
+
+        let imgHtml = med.foto ? `<img src="${med.foto}" class="ilac-img" alt="İlaç Fotoğrafı">` : '';
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="vakit">⏰ ${med.saat}</div>
+            <div class="btn-edit-group">
+              <button class="btn-small" onclick="saatDuzenle(${med.id})">Saat</button>
+              <button class="btn-small" style="color:#dc2626;" onclick="ilacSil(${med.id})">Sil</button>
+            </div>
+          </div>
+          ${imgHtml}
+          <div class="ilac-adi">${med.ad}</div>
+          <div class="kutu-bilgi">${med.kutu}</div>
+          <button class="btn-ictim" onclick="toggleIlac(${med.id})">
+            ${isDone ? '✓ İÇİLDİ (AFERİN)' : 'İÇTİM (BURAYA BAS)'}
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleIlac(id) {
+      let completed = getCompleted();
+      if (completed.includes(id)) {
+        completed = completed.filter(item => item !== id);
+      } else {
+        completed.push(id);
+      }
+      localStorage.setItem('completed_meds', JSON.stringify(completed));
+      renderMeds();
+    }
+
+    function yeniIlacEkle() {
+      const ad = document.getElementById('inp-ad').value.trim();
+      const saat = document.getElementById('inp-saat').value;
+      const kutu = document.getElementById('inp-kutu').value.trim();
+      const fotoInput = document.getElementById('inp-foto');
+
+      if (!ad || !saat) {
+        alert("Lütfen ilaç adını ve saatini girin.");
+        return;
+      }
+
+      const kaydet = (base64Foto) => {
+        const meds = getMeds();
+        meds.push({
+          id: Date.now(),
+          ad: ad,
+          saat: saat,
+          kutu: kutu || "1 Adet",
+          foto: base64Foto || ""
+        });
+        saveMeds(meds);
+
+        document.getElementById('inp-ad').value = "";
+        document.getElementById('inp-kutu').value = "";
+        fotoInput.value = "";
+        toggleAdmin();
+      };
+
+      if (fotoInput.files && fotoInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          kaydet(e.target.result);
+        };
+        reader.readAsDataURL(fotoInput.files[0]);
+      } else {
+        kaydet("");
+      }
+    }
+
+    function saatDuzenle(id) {
+      const meds = getMeds();
+      const med = meds.find(m => m.id === id);
+      if (!med) return;
+
+      const yeniSaat = prompt(`${med.ad} için yeni saati girin (Örn: 08:30):`, med.saat);
+      if (yeniSaat && yeniSaat.trim()) {
+        med.saat = yeniSaat.trim();
+        saveMeds(meds);
+      }
+    }
+
+    function ilacSil(id) {
+      if (confirm("Bu ilacı silmek istediğinize emin misiniz?")) {
+        let meds = getMeds();
+        meds = meds.filter(m => m.id !== id);
+        saveMeds(meds);
+      }
+    }
+
+    window.onload = renderMeds;
+  </script>
+</body>
+</html>
